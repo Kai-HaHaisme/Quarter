@@ -6,12 +6,12 @@
    資料庫結構變動時：提高 DB_VERSION，並在 onupgradeneeded 加遷移，不能讓舊資料消失。 */
 const DB = (() => {
   const APP = 'asset-tracker';        // 匯出檔的 app 識別（不可與旅遊規劃相同）
-  const FILE_VERSION = 1;             // 匯出檔格式版本
+  const FILE_VERSION = 2;             // 匯出檔格式版本（v1.1.0 起為 2：新增收支資料表；舊版 App 會拒絕匯入並提示更新，避免悄悄漏掉收支資料。本版仍可匯入版本 1 的舊備份）
   const DB_NAME = 'asset-tracker';    // 資料庫名稱（不可與旅遊規劃相同）
-  const DB_VERSION = 2;
-  const STORES = ['accounts', 'holdings', 'others', 'insurance', 'plans', 'snapshots'];
-  const ORDERED = ['accounts', 'holdings', 'others', 'insurance', 'plans'];
-  const LABEL = { accounts: '存款', holdings: '股票', others: '債券、基金與其他資產', insurance: '保險', plans: '計畫', snapshots: '資產快照' };
+  const DB_VERSION = 3;              // v3（App v1.1.0）：新增 cfentries、cfcats、cftpls，舊資料表不動
+  const STORES = ['accounts', 'holdings', 'others', 'insurance', 'plans', 'snapshots', 'cfentries', 'cfcats', 'cftpls'];
+  const ORDERED = ['accounts', 'holdings', 'others', 'insurance', 'plans', 'cfcats'];
+  const LABEL = { accounts: '存款', holdings: '股票', others: '債券、基金與其他資產', insurance: '保險', plans: '計畫', snapshots: '資產快照', cfentries: '收支紀錄', cfcats: '收支類別', cftpls: '重複支出範本' };
   // 欄位規格：型別後面加 ? 代表可省略（日期可為空字串）。沒列出的欄位不檢查。
   const SCHEMA = {
     accounts: { t: 'enum:D|T', bank: 'str', n: 'str?', c: 'cur', v: 'int', note: 'str?', at: 'date?', rate: 'int?', start: 'date?', mat: 'date?', ord: 'num?' },
@@ -19,9 +19,15 @@ const DB = (() => {
     others: { k: 'enum:bond|fund|other', n: 'str', c: 'cur', v: 'int', note: 'str?', at: 'date?', ord: 'num?' },
     insurance: { k: 'str', co: 'str', n: 'str?', who: 'str?', c: 'cur', prem: 'int', mo: 'int', due: 'date', end: 'date?', note: 'str?', ad: 'int?', ord: 'num?', status: 'enum:active|ended?', endedOn: 'date?', endNote: 'str?', terms: 'int?', pt: 'int?', hist: 'arr?', cov: 'arr?' },
     plans: { name: 'str', target: 'int', date: 'date?', note: 'str?', mode: 'enum:link|manual', src: 'arr', amt: 'int?', at: 'date?', ord: 'num?' },
-    snapshots: { date: 'date', cash: 'int', stock: 'int', bond: 'int', other: 'int', total: 'int', note: 'str?', items: 'arr?', rates: 'obj?' }
+    snapshots: { date: 'date', cash: 'int', stock: 'int', bond: 'int', other: 'int', total: 'int', note: 'str?', items: 'arr?', rates: 'obj?' },
+    // 收支：金額一律 TWD 最小單位（×100），且必須大於 0。t=e 支出（c 類別 id、tag=fix 固定／var 變動）、t=i 收入（k=salary 薪資／other 其他）。
+    // tpl、per：由重複支出範本帶入的紀錄，記下範本 id 與所屬月份（YYYY-MM），用來判斷某個月是否已帶入。
+    cfentries: { t: 'enum:e|i', d: 'date', a: 'int', c: 'str?', tag: 'enum:fix|var?', k: 'enum:salary|other?', note: 'str?', tpl: 'str?', per: 'str?' },
+    cfcats: { n: 'str', on: 'int', ord: 'num?' },
+    cftpls: { n: 'str', a: 'int', c: 'str', tag: 'enum:fix|var', every: 'int', day: 'int', start: 'str', note: 'str?' }
   };
-  const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
+  const isMonth = v => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+  const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;   // 排除 2026-02-31 這種不存在的日期
   function okType(v, t) {
     const opt = t.endsWith('?'), b = opt ? t.slice(0, -1) : t;
     if (v === undefined || v === null) return opt;
@@ -47,6 +53,17 @@ const DB = (() => {
       for (const h of r.hist || []) if (!h || typeof h !== 'object' || typeof h.id !== 'string' || !isDate(h.date) || !Number.isSafeInteger(h.amt) || (h.due && !isDate(h.due))) return '繳費紀錄格式不正確';
       for (const c of r.cov || []) if (!c || typeof c.n !== 'string' || !Number.isSafeInteger(c.amt)) return '保障內容格式不正確';
     }
+    if (store === 'cfentries') {
+      if (!(r.a > 0)) return '金額必須大於 0';
+      if (r.t === 'e' && (typeof r.c !== 'string' || !r.c || !r.tag)) return '支出缺少類別或標籤';
+      if (r.t === 'i' && !r.k) return '收入缺少種類';
+      if (r.per !== undefined && r.per !== null && !isMonth(r.per)) return '所屬月份格式不正確';
+    }
+    if (store === 'cfcats' && !(r.n.trim() && (r.on === 0 || r.on === 1))) return '類別名稱或狀態不正確';
+    if (store === 'cftpls') {
+      if (!(r.a > 0)) return '金額必須大於 0';
+      if (!(r.every >= 1 && r.every <= 60) || !(r.day >= 1 && r.day <= 31) || !isMonth(r.start)) return '重複週期、日期或開始月份不正確';
+    }
     return null;
   }
   let d = null;
@@ -58,6 +75,7 @@ const DB = (() => {
         const x = r.result;
         for (const s of STORES) if (!x.objectStoreNames.contains(s)) x.createObjectStore(s, { keyPath: 'id' });
         if (!x.objectStoreNames.contains('meta')) x.createObjectStore('meta');
+        // v3：上面的迴圈會補建 cfentries、cfcats、cftpls（舊資料表原封不動）
         // v1（起始樣板）只有測試用的 records，v2 起不再使用
         if (e.oldVersion < 2 && x.objectStoreNames.contains('records')) x.deleteObjectStore('records');
       };
@@ -86,14 +104,14 @@ const DB = (() => {
   const setMeta = (k, v) => tx('meta', 'readwrite', t => t.objectStore('meta').put(v, k));
   async function nextOrd(s) { return (await all(s)).reduce((m, r) => Math.max(m, r.ord ?? 0), 0) + 1; }
 
-  // 寫入一筆記錄：驗證格式、自動補 updatedAt／ord，並更新「資料最後修改時間」（備份提醒用）
-  async function put(s, row) {
+  // 寫入一筆記錄：驗證格式、自動補 updatedAt／ord，並更新「資料最後修改時間」（備份提醒用；quiet 為真時不更新，只給自動建立的預設資料用）
+  async function put(s, row, quiet) {
     row = { ...row };
     if (ORDERED.includes(s) && row.ord === undefined) row.ord = await nextOrd(s);
     row.updatedAt = Date.now();
     const bad = checkRow(s, row);
     if (bad) throw new Error(`${s}：${bad}`);
-    await tx([s, 'meta'], 'readwrite', t => { t.objectStore(s).put(row); t.objectStore('meta').put(row.updatedAt, 'modifiedAt'); });
+    await tx([s, 'meta'], 'readwrite', t => { t.objectStore(s).put(row); if (!quiet) t.objectStore('meta').put(row.updatedAt, 'modifiedAt'); });
     return row;
   }
   const del = (s, id) => tx([s, 'meta'], 'readwrite', t => { t.objectStore(s).delete(id); t.objectStore('meta').put(Date.now(), 'modifiedAt'); });

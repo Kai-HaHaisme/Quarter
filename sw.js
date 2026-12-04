@@ -3,10 +3,10 @@
    - 與旅遊規劃共用同一個 github.io 網域，所以快取名稱一律以 "at-" 開頭，清理舊快取時「只刪自己前綴的」，不碰其他應用的快取。
    - 只處理同網域的 GET 請求；匯率服務等跨網域請求完全不經過這裡。
    更新 App 時：把 VERSION 改成新版本號（並同步 js/app.js 的 APP_VERSION），舊快取會在新版啟用時自動清掉。 */
-const VERSION = '1.0.0', PREFIX = 'at-', CACHE = PREFIX + VERSION, TIMEOUT = self.AT_TIMEOUT || 4000;
+const VERSION = '1.1.0', PREFIX = 'at-', CACHE = PREFIX + VERSION, TIMEOUT = self.AT_TIMEOUT || 4000;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/money.js', 'js/db.js', 'js/crypto.js', 'js/rates.js', 'js/ui.js', 'i18n/dict.js', 'js/i18n.js', 'js/lock.js',
-  'js/deposit.js', 'js/invest.js', 'js/insurance.js', 'js/plans.js', 'js/overview.js', 'js/app.js',
+  'js/deposit.js', 'js/invest.js', 'js/insurance.js', 'js/plans.js', 'js/cashflow.js', 'js/overview.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

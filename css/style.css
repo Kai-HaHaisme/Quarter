@@ -1,7 +1,7 @@
 /* 無印風：色彩 token、細線條、方角、留白。深色模式：跟隨系統，或在設定指定（data-theme）。 */
-:root{--bg:#f4f2ee;--card:#fbfaf8;--ink:#3c3a37;--sub:#8a857d;--line:#dcd8d0;--accent:#7a2e2e;--chip:#e9e5dc;--c1:#5f7068;--c2:#7a2e2e;--c3:#b09a74;--c4:#8a857d;--c5:#6e7b8f;--gain:#b5342c;--loss:#2f7d4f;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262522;--card:#2e2d2a;--ink:#e6e2da;--sub:#9d978d;--line:#44423d;--accent:#d9a79a;--chip:#3a3834;--c1:#8fa398;--c2:#d9a79a;--c3:#c9b48c;--c4:#9d978d;--c5:#9aa7bd;--gain:#e57a70;--loss:#6fbf8a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#262522;--card:#2e2d2a;--ink:#e6e2da;--sub:#9d978d;--line:#44423d;--accent:#d9a79a;--chip:#3a3834;--c1:#8fa398;--c2:#d9a79a;--c3:#c9b48c;--c4:#9d978d;--c5:#9aa7bd;--gain:#e57a70;--loss:#6fbf8a;color-scheme:dark}
+:root{--bg:#f4f2ee;--card:#fbfaf8;--ink:#3c3a37;--sub:#8a857d;--line:#dcd8d0;--accent:#7a2e2e;--chip:#e9e5dc;--c1:#5f7068;--c2:#7a2e2e;--c3:#b09a74;--c4:#8a857d;--c5:#6e7b8f;--c6:#8c6f5a;--c7:#5d7f8a;--c8:#9a8f6e;--c9:#7b6b82;--gain:#b5342c;--loss:#2f7d4f;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262522;--card:#2e2d2a;--ink:#e6e2da;--sub:#9d978d;--line:#44423d;--accent:#d9a79a;--chip:#3a3834;--c1:#8fa398;--c2:#d9a79a;--c3:#c9b48c;--c4:#9d978d;--c5:#9aa7bd;--c6:#c4a48c;--c7:#8fb0ba;--c8:#c2b88f;--c9:#b3a2bb;--gain:#e57a70;--loss:#6fbf8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#262522;--card:#2e2d2a;--ink:#e6e2da;--sub:#9d978d;--line:#44423d;--accent:#d9a79a;--chip:#3a3834;--c1:#8fa398;--c2:#d9a79a;--c3:#c9b48c;--c4:#9d978d;--c5:#9aa7bd;--c6:#c4a48c;--c7:#8fb0ba;--c8:#c2b88f;--c9:#b3a2bb;--gain:#e57a70;--loss:#6fbf8a;color-scheme:dark}
 *{box-sizing:inherit}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","Hiragino Sans","PingFang TC","Microsoft JhengHei",sans-serif;padding-top:env(safe-area-inset-top,0px)}
 .shell{display:flex;min-height:100vh}#side{display:none}.main-col{flex:1;min-width:0;padding-bottom:70px}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}header h1{font-size:18px;font-weight:600;margin:0}header a{color:var(--sub);text-decoration:none;font-size:13px}
@@ -60,3 +60,7 @@ label.o{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
 #lock .lk{width:100%;max-width:320px;text-align:center}#lock h1{font-size:20px;margin:0 0 10px}
 #lock input{font-size:22px;letter-spacing:6px;text-align:center;margin:10px 0}#lock a{color:var(--sub);font-size:13px}
 input[type=password]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2px;padding:7px 12px;width:100%}
+
+/* 收支頁 */
+.cfbar{width:100%;height:auto;display:block}.sw{display:inline-block;width:10px;height:10px;margin:0 6px 0 10px;vertical-align:baseline}.sw:first-child{margin-left:0}
+.cfd{color:var(--sub);font-size:13px;margin-right:8px}.hrow .hr .amt{font-weight:600}

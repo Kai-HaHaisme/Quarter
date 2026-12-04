@@ -1,11 +1,11 @@
 /* 主程式：hash 路由、導覽、設定頁（語言外觀、匯率、整庫備份還原、儲存空間、安裝）、備份提醒。
    各頁面的畫面在 deposit.js、invest.js 等檔案；尚未實作的頁面先顯示占位頁（只列資料筆數）。 */
-const APP_VERSION = '1.0.0';   // 每次更新請改這個數字，並同步 sw.js 的 CACHE 版本；設定頁「關於」會顯示，可確認有沒有載入新版
+const APP_VERSION = '1.1.0';   // 每次更新請改這個數字，並同步 sw.js 的 CACHE 版本；設定頁「關於」會顯示，可確認有沒有載入新版
 let ui = { panel: null, msg: null, rmsg: null }, remind = 14, seq = 0, encOn = true;
-const PAGES = [['overview', '總覽', 4], ['invest', '投資', 2], ['deposit', '存款', 2], ['insurance', '保險', 3], ['plans', '計畫', 3]];
-const PAGE_MOD = { overview: OverviewPage, deposit: DepositPage, invest: InvestPage, insurance: InsurancePage, plans: PlansPage };
+const PAGES = [['overview', '總覽', 4], ['invest', '投資', 2], ['deposit', '存款', 2], ['insurance', '保險', 3], ['plans', '計畫', 3], ['cashflow', '收支', 5]];
+const PAGE_MOD = { overview: OverviewPage, deposit: DepositPage, invest: InvestPage, insurance: InsurancePage, plans: PlansPage, cashflow: CashflowPage };
 const curPage = () => { const p = location.hash.slice(2).split('/')[0]; return p === 'settings' ? 'settings' : PAGES.find(x => x[0] === p) ? p : 'overview'; };
-const PAGE_STORES = { overview: DB.STORES, invest: ['holdings', 'others'], deposit: ['accounts'], insurance: ['insurance'], plans: ['plans'] };
+const PAGE_STORES = { overview: DB.STORES, invest: ['holdings', 'others'], deposit: ['accounts'], insurance: ['insurance'], plans: ['plans'], cashflow: ['cfentries', 'cftpls', 'cfcats'] };
 
 /* ---------- 路由與導覽 ---------- */
 async function route() {
