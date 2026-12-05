@@ -12,7 +12,7 @@ async function route() {
   if (Lock.isLocked()) return;
   const my = ++seq, p = location.hash.slice(2).split('/')[0], pg = p === 'settings' ? 'settings' : PAGES.find(x => x[0] === p) ? p : 'overview';
   const links = PAGES.map(([k, n]) => `<a href="#/${k}" class="${k === pg ? 'on' : ''}">${n}</a>`).join('');
-  $('#side').innerHTML = `<div class="tn">資產紀錄</div>${links}<a href="#/settings" class="${pg === 'settings' ? 'on' : ''}" style="margin-top:12px">設定</a>`;
+  $('#side').innerHTML = `<div class="tn">Quarter</div>${links}<a href="#/settings" class="${pg === 'settings' ? 'on' : ''}" style="margin-top:12px">設定</a>`;
   $('#tabs').innerHTML = links;
   $('#top').innerHTML = `<h1>${pg === 'settings' ? '設定' : PAGES.find(x => x[0] === pg)[1]}</h1><span>${Lock.enabled() ? '<a href="#" data-lock>鎖定</a>　' : ''}<a href="#/settings">設定</a></span>`;
   let html;
@@ -118,10 +118,10 @@ async function doExport() {
     if (p1.length < 8) return e('密碼至少要 8 個字元');
     if (p1 !== p2) return e('兩次輸入的密碼不一樣');
     const btn = $('[data-a=ex]'); if (btn) { btn.disabled = true; btn.textContent = '正在加密…'; }   // 手機上計算金鑰可能要 1 到 3 秒
-    download(`資產紀錄_${todayStr()}_加密.json`, { ...head, encrypted: true, ...(await Crypt.encryptJSON(data, p1)) });
+    download(`Quarter_${todayStr()}_加密.json`, { ...head, encrypted: true, ...(await Crypt.encryptJSON(data, p1)) });
     ui.msg = { t: '已匯出加密備份。請到瀏覽器的下載位置查看；請記得備份密碼。' };
   } else {
-    download(`資產紀錄_${todayStr()}.json`, { ...head, encrypted: false, data });
+    download(`Quarter_${todayStr()}.json`, { ...head, encrypted: false, data });
     ui.msg = { t: '已匯出完整備份。請到瀏覽器的下載位置查看。' };
   }
   await DB.setMeta('lastBackupAt', Date.now());
@@ -140,7 +140,7 @@ async function readImport(file) {
   let o;
   try { o = JSON.parse(await file.text()); } catch (e) { ui.msg = { e: 1, t: '檔案內容無法讀取，請確認是正確的 JSON 檔。' }; return route(); }
   if (o && o.encrypted === true) {
-    const bad = o.app !== DB.APP ? '這不是資產紀錄的備份檔，無法匯入。' : !(o.version >= 1) ? '備份檔的資料格式不正確，無法匯入。' : o.version > DB.FILE_VERSION ? '這個檔案來自較新版本，請先更新 App 再匯入。'
+    const bad = o.app !== DB.APP ? '這不是 Quarter 的備份檔，無法匯入。' : !(o.version >= 1) ? '備份檔的資料格式不正確，無法匯入。' : o.version > DB.FILE_VERSION ? '這個檔案來自較新版本，請先更新 App 再匯入。'
       : !Crypt.available() ? '這個環境不支援解密，請用 https 網址開啟。' : Crypt.checkEnvelope(o);
     if (bad) { ui.msg = { e: 1, t: bad }; return route(); }
     ui.panel = { k: 'pw', env: o }; return route();

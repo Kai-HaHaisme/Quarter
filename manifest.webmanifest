@@ -1,2 +1,2 @@
-{"name":"Quarter","short_name":"Quarter","description":"Offline Tool","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#f4f2ee","theme_color":"#f4f2ee","lang":"zh-Hant",
+{"name":"Quarter","short_name":"Quarter","description":"離線可用的個人資產紀錄工具","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#f4f2ee","theme_color":"#f4f2ee","lang":"zh-Hant",
 "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

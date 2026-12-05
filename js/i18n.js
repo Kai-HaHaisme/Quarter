@@ -129,7 +129,7 @@ function setLang(l) {
   buildDict();
   document.documentElement.lang = l == 'zh-TW' ? 'zh-Hant' : l;
   walk(document.body);
-  document.title = tr('資產紀錄');
+  document.title = 'Quarter';
   if (typeof route == 'function') route()
 }
 const applyTheme = v => {
@@ -172,5 +172,5 @@ buildDict();
 if (LANG != 'zh-TW') {
   document.documentElement.lang = LANG;
   walk(document.body);
-  document.title = tr('資產紀錄')
+  document.title = 'Quarter'
 }

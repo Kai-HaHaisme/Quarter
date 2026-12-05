@@ -30,7 +30,7 @@ const Lock = (() => {
   function overlay() {
     let d = $('#lock'); if (d) return d;
     d = document.createElement('div'); d.id = 'lock'; d.hidden = true; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = `<div class="lk"><h1>資產紀錄</h1><div class="mt">請輸入 PIN</div><input id="lk-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN"><div class="err" id="lk-err"></div><button class="btn main" id="lk-go">解鎖</button>
+    d.innerHTML = `<div class="lk"><h1>Quarter</h1><div class="mt">請輸入 PIN</div><input id="lk-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN"><div class="err" id="lk-err"></div><button class="btn main" id="lk-go">解鎖</button>
       <div style="margin-top:14px"><a href="#" id="lk-forgot">忘記 PIN？</a></div>
       <div class="panel w" id="lk-reset" hidden><div class="mt">忘記 PIN 只能清除這個裝置上的所有資料後重設。清除之後可以用備份檔還原（備份檔如果有加密，要用當初設定的備份密碼）。</div><div class="r"><button class="btn sm" id="lk-cancel">取消</button><button class="btn main sm" id="lk-wipe">清除資料並重設</button></div></div></div>`;
     document.body.append(d);

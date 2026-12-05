@@ -129,7 +129,7 @@ const DB = (() => {
   async function exportAll() { const out = {}; for (const s of STORES) out[s] = await all(s); return out; }
   // 驗證備份檔：回傳錯誤訊息，沒問題回傳 null
   function checkFile(o) {
-    if (!o || o.app !== APP) return '這不是資產紀錄的備份檔，無法匯入。';
+    if (!o || o.app !== APP) return '這不是 Quarter 的備份檔，無法匯入。';
     if (!(o.version >= 1) || !o.data || typeof o.data !== 'object') return '備份檔的資料格式不正確，無法匯入。';
     if (o.version > FILE_VERSION) return '這個檔案來自較新版本，請先更新 App 再匯入。';
     for (const s of STORES) {

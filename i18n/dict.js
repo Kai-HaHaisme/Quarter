@@ -1,7 +1,6 @@
 /* 翻譯字典：[繁體中文, English, 日本語]。{} 代表會變動的內容（可含多個），翻譯中的 {} 依序對應，{2} 可指定順序。 */
 const DICT=[
-  ["資產紀錄","Asset Tracker","資産記録"],
-  ["首頁","Home","ホーム"],
+    ["首頁","Home","ホーム"],
   ["設定","Settings","設定"],
   ["提醒備份","Backup reminder","バックアップのお知らせ"],
   ["：資料有尚未備份的修改。請到「設定」匯出完整備份。",": You have changes that are not backed up. Go to Settings and export a full backup.","：未バックアップの変更があります。「設定」から完全バックアップを書き出してください。"],
@@ -48,7 +47,7 @@ const DICT=[
   ["已匯出完整備份。請到瀏覽器的下載位置查看。","Full backup exported. Check your browser’s downloads.","完全バックアップを書き出しました。ブラウザのダウンロード先を確認してください。"],
   ["已完整還原：共 {} 筆記錄。","Fully restored: {} records.","完全復元しました：記録は{}件です。"],
   ["已合併匯入：新增 {} 筆、更新 {} 筆。","Merged: {} added, {} updated.","結合しました：追加{}件、更新{}件。"],
-  ["這不是資產紀錄的備份檔，無法匯入。","This is not an Asset Tracker backup file and cannot be imported.","資産記録のバックアップファイルではないため、読み込めません。"],
+  ["這不是 Quarter 的備份檔，無法匯入。","This is not a Quarter backup file and cannot be imported.","Quarter のバックアップファイルではないため、読み込めません。"],
   ["備份檔的資料格式不正確，無法匯入。","The backup file’s data format is invalid and cannot be imported.","バックアップファイルのデータ形式が正しくないため、読み込めません。"],
   ["這個檔案來自較新版本，請先更新 App 再匯入。","This file comes from a newer version. Please update the app first.","このファイルは新しいバージョンのものです。先にアプリを更新してください。"],
   ["檔案內容無法讀取，請確認是正確的 JSON 檔。","The file could not be read. Make sure it is a valid JSON file.","ファイルを読み込めません。正しいJSONファイルか確認してください。"],
